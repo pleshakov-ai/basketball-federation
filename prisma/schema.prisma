@@ -1,0 +1,328 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// NextAuth.js схема
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  news     News[]
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verificationtokens")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  MODERATOR
+}
+
+// Новини
+model News {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  content     String
+  excerpt     String?
+  imageUrl    String?
+  published   Boolean  @default(false)
+  featured    Boolean  @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  @@map("news")
+}
+
+// Партнери
+model Partner {
+  id          String  @id @default(cuid())
+  name        String
+  logoUrl     String
+  websiteUrl  String?
+  description String?
+  active      Boolean @default(true)
+  order       Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("partners")
+}
+
+// Чемпіонати
+model Championship {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  description String?
+  season      String
+  status      ChampionshipStatus @default(UPCOMING)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  teams ChampionshipTeam[]
+  games Game[]
+
+  @@map("championships")
+}
+
+enum ChampionshipStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+// Команди
+model Team {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  city        String?
+  logoUrl     String?
+  description String?
+  founded     Int?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  championships ChampionshipTeam[]
+  homeGames     Game[]             @relation("HomeTeam")
+  awayGames     Game[]             @relation("AwayTeam")
+  players       Player[]
+
+  @@map("teams")
+}
+
+// Зв'язок між чемпіонатами та командами
+model ChampionshipTeam {
+  id             String @id @default(cuid())
+  championshipId String
+  teamId         String
+
+  // Статистика команди в чемпіонаті
+  gamesPlayed Int @default(0)
+  wins        Int @default(0)
+  losses      Int @default(0)
+  points      Int @default(0)
+  
+  // Додаткова статистика
+  pointsScored    Int @default(0)
+  pointsAllowed   Int @default(0)
+  fieldGoalsPercentage Float @default(0)
+  threePointsPercentage Float @default(0)
+  freeThrowsPercentage Float @default(0)
+  reboundsPerGame Float @default(0)
+  assistsPerGame  Float @default(0)
+  stealsPerGame   Float @default(0)
+  blocksPerGame   Float @default(0)
+  turnoversPerGame Float @default(0)
+
+  championship Championship @relation(fields: [championshipId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([championshipId, teamId])
+  @@map("championship_teams")
+}
+
+// Гравці
+model Player {
+  id          String    @id @default(cuid())
+  firstName   String
+  lastName    String
+  number      Int?
+  position    Position?
+  height      Int?      // в см
+  weight      Int?      // в кг
+  birthDate   DateTime?
+  photoUrl    String?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id])
+
+  gameStats GamePlayerStats[]
+
+  @@map("players")
+}
+
+enum Position {
+  PG // Point Guard
+  SG // Shooting Guard
+  SF // Small Forward
+  PF // Power Forward
+  C  // Center
+}
+
+// Ігри
+model Game {
+  id             String     @id @default(cuid())
+  championshipId String
+  homeTeamId     String
+  awayTeamId     String
+  gameDate       DateTime
+  venue          String?
+  status         GameStatus @default(SCHEDULED)
+  
+  // Рахунок
+  homeScore Int?
+  awayScore Int?
+  
+  // Рахунок по чвертях
+  homeQ1 Int?
+  awayQ1 Int?
+  homeQ2 Int?
+  awayQ2 Int?
+  homeQ3 Int?
+  awayQ3 Int?
+  homeQ4 Int?
+  awayQ4 Int?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  championship Championship      @relation(fields: [championshipId], references: [id])
+  homeTeam     Team              @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam     Team              @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  playerStats  GamePlayerStats[]
+
+  @@map("games")
+}
+
+enum GameStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  POSTPONED
+  CANCELLED
+}
+
+// Статистика гравців в іграх
+model GamePlayerStats {
+  id       String @id @default(cuid())
+  gameId   String
+  playerId String
+
+  // Основна статистика
+  minutes          Int @default(0)
+  points           Int @default(0)
+  fieldGoalsMade   Int @default(0)
+  fieldGoalsAttempted Int @default(0)
+  threePointsMade  Int @default(0)
+  threePointsAttempted Int @default(0)
+  freeThrowsMade   Int @default(0)
+  freeThrowsAttempted Int @default(0)
+  rebounds         Int @default(0)
+  offensiveRebounds Int @default(0)
+  defensiveRebounds Int @default(0)
+  assists          Int @default(0)
+  steals           Int @default(0)
+  blocks           Int @default(0)
+  turnovers        Int @default(0)
+  fouls            Int @default(0)
+  
+  // Додаткові поля
+  plusMinus        Int @default(0)
+  technicalFouls   Int @default(0)
+  flagrantFouls    Int @default(0)
+
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, playerId])
+  @@map("game_player_stats")
+}
+
+// Загальні налаштування сайту
+model SiteSettings {
+  id                String   @id @default(cuid())
+  siteName          String   @default("Баскетбольна Федерація України")
+  siteDescription   String?
+  
+  // Контактні дані
+  contactEmail      String   @default("info@basketball.ua")
+  contactPhone      String   @default("+380 44 123 45 67")
+  contactAddress    String   @default("м. Київ, вул. Спортивна, 1")
+  
+  // Соціальні мережі
+  facebookUrl       String?
+  instagramUrl      String?
+  twitterUrl        String?
+  
+  // Додаткові налаштування
+  newsletterEnabled Boolean  @default(true)
+  partnersSectionEnabled Boolean @default(true)
+  
+  // Мета-дані
+  metaTitle         String?
+  metaDescription   String?
+  metaKeywords      String?
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("site_settings")
+}

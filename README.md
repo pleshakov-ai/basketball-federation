@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Баскетбольна Федерація України
 
-## Getting Started
+Офіційний сайт баскетбольної федерації України, побудований на Next.js 14+ з використанням сучасних технологій.
 
-First, run the development server:
+## Технологічний стек
 
+- **Frontend/Backend**: Next.js 14+ (App Router)
+- **База даних**: PostgreSQL (Vercel Postgres)
+- **ORM**: Prisma
+- **UI**: Tailwind CSS + shadcn/ui
+- **Аутентифікація**: NextAuth.js
+- **Файли**: Vercel Blob Storage
+- **AI**: OpenAI API (для парсингу PDF)
+- **Деплой**: Vercel + GitHub
+
+## Встановлення та запуск
+
+1. Клонуйте репозиторій:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd basketball-federation
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Встановіть залежності:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Створіть файл `.env.local` на основі `.env.local.example`:
+```bash
+cp .env.local.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Налаштуйте змінні середовища у файлі `.env.local`
 
-## Learn More
+5. Запустіть Prisma міграції:
+```bash
+npx prisma generate
+npx prisma db push
+```
 
-To learn more about Next.js, take a look at the following resources:
+6. Запустіть проект у режимі розробки:
+```bash
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Відкрийте [http://localhost:3000](http://localhost:3000) у браузері.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Структура проекту
 
-## Deploy on Vercel
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── admin/             # Адміністративна панель
+│   ├── api/               # API routes
+│   ├── auth/              # Сторінки аутентифікації
+│   ├── championships/     # Сторінки чемпіонатів
+│   ├── news/              # Сторінки новин
+│   ├── teams/             # Сторінки команд
+│   └── globals.css        # Глобальні стилі
+├── components/            # React компоненти
+│   ├── layout/           # Компоненти макету
+│   ├── ui/               # UI компоненти (shadcn/ui)
+│   └── admin/            # Адміністративні компоненти
+├── lib/                  # Утиліти та конфігурації
+└── types/                # TypeScript типи
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Функціональність
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Етап 1: Базова архітектура ✅
+- [x] Створення Next.js проекту
+- [x] Налаштування Tailwind CSS + shadcn/ui
+- [x] Створення схеми бази даних (Prisma)
+- [x] Налаштування NextAuth.js
+- [x] Базова структура папок та файлів
+
+### Етап 2: Система новин (В розробці)
+- [ ] Публічна частина (головна сторінка, список новин, детальна сторінка)
+- [ ] Адмінська частина (CRUD для новин)
+- [ ] Завантаження зображень
+- [ ] Блок партнерів
+
+### Етап 3: Чемпіонати та команди
+- [ ] Сторінка чемпіонату з турнірною таблицею
+- [ ] Список зіграних та майбутніх ігор
+- [ ] Сторінки команд
+- [ ] Адмінська частина для управління
+
+### Етап 4: Статистика ігор
+- [ ] Детальна сторінка гри зі статистикою
+- [ ] Статистика гравців
+- [ ] Ручне внесення статистики
+
+### Етап 5: AI парсинг PDF
+- [ ] Інтеграція OpenAI API
+- [ ] Завантаження та обробка PDF файлів
+- [ ] AI парсинг статистики з протоколів
+
+## Деплой
+
+Проект налаштований для деплою на Vercel:
+
+1. Підключіть репозиторій до Vercel
+2. Налаштуйте змінні середовища
+3. Деплойте автоматично при пуші до main гілки
+
+## Розробка
+
+- `npm run dev` - запуск у режимі розробки
+- `npm run build` - збірка проекту
+- `npm run start` - запуск продакшн версії
+- `npm run lint` - перевірка коду
+- `npx prisma studio` - відкриття Prisma Studio для роботи з БД
+
+## Ліцензія
+
+Всі права захищені © 2024 Баскетбольна Федерація України

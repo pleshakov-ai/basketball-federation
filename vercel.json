@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "src/app/api/**/*.ts": {
+      "maxDuration": 30
+    }
+  },
+  "env": {
+    "DATABASE_URL": "@basketball-federation-db-url",
+    "NEXTAUTH_SECRET": "@basketball-federation-auth-secret",
+    "NEXTAUTH_URL": "@basketball-federation-auth-url"
+  }
+}
